@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillPulse 票流 - 本地银行流水与电子发票 PDF 转 Excel 工具（早鸟 ¥29 买断）</title>
+  <style>
+    :root {
+      --bg: #0B0F17; --card: #111722; --card-2: #161E2D;
+      --border: rgba(255,255,255,0.09); --text: #F2F5F9; --muted: #94A0B5;
+      --green: #22C55E; --blue: #3B82F6; --amber: #F59E0B;
+      --font: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.65; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 52px 24px 76px; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(34,197,94,0.14); color: #86EFAC; font-size: 12px; font-weight: 700; border: 1px solid rgba(34,197,94,0.3); }
+    h1 { font-size: 44px; line-height: 1.18; margin: 18px 0 14px; letter-spacing: -0.02em; }
+    .sub { font-size: 17px; color: var(--muted); max-width: 740px; margin-bottom: 28px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px; text-decoration: none; border: 1px solid var(--border); color: var(--text); background: var(--card); transition: 0.15s; cursor: pointer; }
+    .btn-primary { background: var(--blue); border-color: transparent; color: #fff; }
+    .btn-green { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.4); color: #86EFAC; }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .compare { width: 100%; border-collapse: collapse; margin: 12px 0 36px; font-size: 13.5px; background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .compare th, .compare td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .compare th { background: var(--card-2); color: var(--muted); font-weight: 700; }
+    .compare tr:last-child td { border-bottom: none; }
+    .price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .price-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .price-card.featured { border-color: rgba(34,197,94,0.5); box-shadow: 0 0 0 1px rgba(34,197,94,0.22); }
+    .price-val { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 6px 0 8px; }
+    .price-val small { font-size: 13.5px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+    .foot { border-top: 1px solid var(--border); padding-top: 22px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .foot a { color: #93C5FD; text-decoration: none; }
+    @media (max-width: 780px) { .grid, .price-grid { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">ANDY STUDIO · v1.0.0 · 100% 本地离线不上传账单</span>
+    <h1>BillPulse · 票流</h1>
+    <p class="sub">给财务、代账、销售内勤与小微老板的平价买断工具：把银行对账单 PDF 和数十张数电电子发票，离线一键转为带 <strong>SUM 公式</strong> 的结构化 Excel。内置自动余额勾稽与重复发票号拦截，早鸟买断仅 ¥29，不按页收费、永不订阅。</p>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" id="btnWinSetup" href="#">下载 Windows 安装版 (.exe)</a>
+      <a class="btn" id="btnWinZip" href="#">Windows 免安装便携版 (.zip)</a>
+      <a class="btn" id="btnMacDmg" href="#">下载 macOS Apple Silicon (.dmg)</a>
+      <a class="btn btn-green" id="btnQuark" href="#">国内夸克网盘高速分流</a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>银行流水自动余额勾稽</h3>
+        <p>坐标级表格引擎自动合并跨行长摘要，适配正序/倒序对账单，逐行验算期初余额 + 收入 - 支出，差额 ≥ ¥0.02 立即红灯报警。</p>
+      </div>
+      <div class="card">
+        <h3>发票左右栏剥离防重报</h3>
+        <p>按坐标中线精准区分购买方与销售方名称和税号，杜绝串栏；自动校验不含税+税额=价税合计，跨批次拦截重复发票号。</p>
+      </div>
+      <div class="card">
+        <h3>财务级多 Sheet Excel</h3>
+        <p>金额全部写入真实数字格式（#,##0.00）并附带 SUM 公式。流水导出 4 表（明细/月度/对手/日志），发票导出 3 表（台账/销售方/异常）。</p>
+      </div>
+    </div>
+
+    <table class="compare">
+      <thead>
+        <tr><th>对比维度</th><th>BillPulse 票流</th><th>常见在线 PDF 转 Excel 工具</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>账单与税号隐私</td><td><strong style="color:#86EFAC;">100% 本机离线解析，绝不上传</strong></td><td>需上传到第三方云端服务器</td></tr>
+        <tr><td>收费方式</td><td><strong style="color:#86EFAC;">早鸟 ¥29 一次买断，无限页数</strong></td><td>按月订阅 ¥29–¥99/月 或按页扣费</td></tr>
+        <tr><td>财务核验能力</td><td>余额逐行勾稽 + 重复发票号拦截</td><td>仅做简单表格搬运，错漏靠肉眼查</td></tr>
+        <tr><td>导出可用性</td><td>真数字 + SUM 公式 + 多表汇总</td><td>常把金额导出成文本，无法直接求和</td></tr>
+      </tbody>
+    </table>
+
+    <div class="price-grid">
+      <div class="price-card">
+        <div style="font-weight:700;color:var(--muted);">免费体验版</div>
+        <div class="price-val">¥0<small>免登录即用</small></div>
+        <p>内置招行流水与数电发票 2 份示例无限次体验；赠 3 次真实 PDF 批次转换额度（单次可批量导入多份文件）。</p>
+      </div>
+      <div class="price-card featured">
+        <div style="font-weight:700;color:#86EFAC;">早鸟个人买断版（推荐）</div>
+        <div class="price-val">¥29<small>原价 ¥49 · 一次买断</small></div>
+        <p>支持 2 台 Windows / Mac 设备永久使用，离线签名激活码断网也能验签。无月费、不限转换张数与页数。</p>
+      </div>
+      <div class="price-card">
+        <div style="font-weight:700;color:#93C5FD;">财务 / 代账团队版</div>
+        <div class="price-val">¥129<small>5 台设备 · 一次买断</small></div>
+        <p>适合小微企业财务室、代理记账团队共享使用，各自电脑本地离线处理，客户银行流水绝不离机。</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>© 2026 ANDY STUDIO · BillPulse 票流</div>
+      <div><a href="./legal.html">隐私说明与免责条款</a></div>
+    </div>
+  </div>
+  <script>
+    const DOWNLOAD_URLS = {
+      winSetup: 'https://github.com/andy1234321-max/billpulse-releases/releases/download/v1.0.0/BillPulse-Setup-1.0.0.exe',
+      winZip: 'https://github.com/andy1234321-max/billpulse-releases/releases/download/v1.0.0/BillPulse-1.0.0-win-x64.zip',
+      macDmg: 'https://github.com/andy1234321-max/billpulse-releases/releases/download/v1.0.0/BillPulse-1.0.0-arm64.dmg',
+      quark: 'https://pan.quark.cn/s/6f6a70c2901d'
+    };
+    document.getElementById('btnWinSetup').href = DOWNLOAD_URLS.winSetup;
+    document.getElementById('btnWinZip').href = DOWNLOAD_URLS.winZip;
+    document.getElementById('btnMacDmg').href = DOWNLOAD_URLS.macDmg;
+    document.getElementById('btnQuark').href = DOWNLOAD_URLS.quark;
+  </script>
+</body>
+</html>
